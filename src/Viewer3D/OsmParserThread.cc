@@ -218,7 +218,7 @@ void OsmParserThread::decodeBuildings(QDomElement &xmlComponent, QMap<uint64_t, 
     }
 }
 
-void OsmParserThread::decodeRelations(QDomElement &xmlComponent, QMap<uint64_t, OsmParserThread::BuildingType_t> &bldMap, QMap<uint64_t, QGeoCoordinate> &nodeMap, QGeoCoordinate gpsRef)
+void OsmParserThread::decodeRelations(QDomElement &xmlComponent, QMap<uint64_t, OsmParserThread::BuildingType_t> &bldMap, QMap<uint64_t, QGeoCoordinate> &/*nodeMap*/, QGeoCoordinate /*gpsRef*/)
 {
     if (xmlComponent.tagName()!="relation"){
         return;

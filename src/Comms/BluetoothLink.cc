@@ -1070,7 +1070,7 @@ void BluetoothWorker::_setupClassicSocket()
         (void) connect(_socket.data(), &QBluetoothSocket::bytesWritten, this, &BluetoothWorker::_onSocketBytesWritten);
 
         (void) connect(_socket.data(), &QBluetoothSocket::stateChanged, this,
-                      [this](QBluetoothSocket::SocketState state) {
+                      [](QBluetoothSocket::SocketState state) {
             qCDebug(BluetoothLinkLog) << "Bluetooth Socket State Changed:" << state;
         });
     }

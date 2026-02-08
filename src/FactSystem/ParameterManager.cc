@@ -27,8 +27,8 @@ ParameterManager::ParameterManager(Vehicle *vehicle)
     : QObject(vehicle)
     , _vehicle(vehicle)
     , _logReplay(!vehicle->vehicleLinkManager()->primaryLink().expired() && vehicle->vehicleLinkManager()->primaryLink().lock()->isLogReplay())
-    , _tryftp(vehicle->apmFirmware())
     , _disableAllRetries(_logReplay)
+    , _tryftp(vehicle->apmFirmware())
 {
     qCDebug(ParameterManagerLog) << this;
 
@@ -64,7 +64,6 @@ ParameterManager::~ParameterManager()
 void ParameterManager::_updateProgressBar()
 {
     int waitingReadParamIndexCount = 0;
-    int waitingWriteParamCount = 0;
 
     for (const int compId: _waitingReadParamIndexMap.keys()) {
         waitingReadParamIndexCount += _waitingReadParamIndexMap[compId].count();
@@ -277,7 +276,7 @@ QString ParameterManager::_vehicleAndComponentString(int componentId) const
 
 void ParameterManager::_mavlinkParamSet(int componentId, const QString &paramName, FactMetaData::ValueType_t valueType, const QVariant &rawValue)
 {
-    auto paramSetEncoder = [this, componentId, paramName, valueType, rawValue](uint8_t systemId, uint8_t channel, mavlink_message_t *message) -> void {
+    auto paramSetEncoder = [this, componentId, paramName, valueType, rawValue](uint8_t /*systemId*/, uint8_t channel, mavlink_message_t *message) -> void {
         const MAV_PARAM_TYPE paramType = factTypeToMavType(valueType);
 
         mavlink_param_union_t union_value{};
@@ -748,7 +747,6 @@ void ParameterManager::_waitingParamTimeout()
 
     _checkInitialLoadComplete();
 
-Out:
     if (paramsRequested) {
         qCDebug(ParameterManagerLog) << _logVehiclePrefix(-1) << "Restarting _waitingParamTimeoutTimer - re-request";
         _waitingParamTimeoutTimer.start();
@@ -757,7 +755,7 @@ Out:
 
 void ParameterManager::_mavlinkParamRequestRead(int componentId, const QString &paramName, int paramIndex, bool notifyFailure)
 {
-    auto paramRequestReadEncoder = [this, componentId, paramName, paramIndex](uint8_t systemId, uint8_t channel, mavlink_message_t *message) -> void {
+    auto paramRequestReadEncoder = [this, componentId, paramName, paramIndex](uint8_t /*systemId*/, uint8_t channel, mavlink_message_t *message) -> void {
         char paramId[MAVLINK_MSG_PARAM_REQUEST_READ_FIELD_PARAM_ID_LEN + 1] = {};
         (void) strncpy(paramId, paramName.toLocal8Bit().constData(), MAVLINK_MSG_PARAM_REQUEST_READ_FIELD_PARAM_ID_LEN);
 
@@ -771,7 +769,7 @@ void ParameterManager::_mavlinkParamRequestRead(int componentId, const QString &
                                                         static_cast<int16_t>(paramIndex));
     };
 
-    auto checkForCorrectParamValue = [this, componentId, paramName, paramIndex](const mavlink_message_t &message) -> bool {
+    auto checkForCorrectParamValue = [componentId, paramName, paramIndex](const mavlink_message_t &message) -> bool {
         if (message.compid != componentId) {
             return false;
         }
@@ -1092,6 +1090,7 @@ MAV_PARAM_TYPE ParameterManager::factTypeToMavType(FactMetaData::ValueType_t fac
         return MAV_PARAM_TYPE_REAL64;
     default:
         qCWarning(ParameterManagerLog) << "Unsupported fact type" << factType;
+        [[fallthrough]];
     case FactMetaData::valueTypeInt32:
         return MAV_PARAM_TYPE_INT32;
     }
@@ -1120,6 +1119,7 @@ FactMetaData::ValueType_t ParameterManager::mavTypeToFactType(MAV_PARAM_TYPE mav
         return FactMetaData::valueTypeDouble;
     default:
         qCWarning(ParameterManagerLog) << "Unsupported mav param type" << mavType;
+        [[fallthrough]];
     case MAV_PARAM_TYPE_INT32:
         return FactMetaData::valueTypeInt32;
     }
@@ -1312,6 +1312,7 @@ void ParameterManager::_loadOfflineEditingParams()
             break;
         default:
             qCCritical(ParameterManagerLog) << "Unknown type" << paramType;
+            [[fallthrough]];
         case MAV_PARAM_TYPE_INT32:
             paramValue = QVariant(valStr.toInt());
             break;
