@@ -9,6 +9,7 @@
 # ----------------------------------------------------------------------------
 function(qgc_set_warning_flags target)
     if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        message("Using clang *******")
         target_compile_options(${target} PRIVATE
             -Wall                       # Enable common warnings
             -Wextra                     # Enable extra warnings
@@ -28,6 +29,9 @@ function(qgc_set_warning_flags target)
             #-Wconversion                # Warn about implicit conversions
             #-Wdouble-promotion          # Warn about float to double promotion
             #-Wswitch-enum               # Warn about missing enum cases in switch
+
+            # The following warnings are temporarily disabled due to known issues in QGC codebase that need to be addressed
+            -Wno-switch
 
             # Qt-specific warnings to disable
             -Wno-deprecated-enum-enum-conversion  # Qt has some deprecated enum conversions
