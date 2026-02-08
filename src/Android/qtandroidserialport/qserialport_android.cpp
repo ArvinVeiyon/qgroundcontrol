@@ -140,8 +140,6 @@ bool QSerialPortPrivate::_stopAsyncRead()
 
 void QSerialPortPrivate::newDataArrived(const char *bytes, int length)
 {
-    Q_Q(QSerialPort);
-
     // qCDebug(AndroidSerialPortLog) << "newDataArrived" << length;
 
     QMutexLocker locker(&_readMutex);
