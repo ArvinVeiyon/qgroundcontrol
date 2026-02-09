@@ -1,4 +1,4 @@
-/****************************************************************************
+﻿/****************************************************************************
  *
  * (c) 2009-2020 QGROUNDCONTROL PROJECT <http://www.qgroundcontrol.org>
  *
@@ -28,12 +28,74 @@ Rectangle {
     property var    _activeVehicle:     QGroundControl.multiVehicleManager.activeVehicle
     property bool   _communicationLost: _activeVehicle ? _activeVehicle.vehicleLinkManager.communicationLost : false
     property color  _mainStatusBGColor: qgcPal.brandingPurple
+    property bool   _wifiTempEnabled:   QGroundControl.loadBoolGlobalSetting("pxlabs_temp_poll_enabled", true)
+    property int    _wifiTempIntervalMs: Math.max(1000, parseInt(QGroundControl.loadGlobalSetting("pxlabs_temp_poll_ms", "10000")))
+    property string _wifiTempText:      qsTr("Wi-Fi Temp: N/A")
+
+    readonly property string _defaultCliCmd: "python \"" + QGroundControl.appDirPath + "/pxlabs_cli.py\""
+    property string _cliCmd: _sanitizeCliCmd(QGroundControl.loadGlobalSetting("pxlabs_cli_cmd", _defaultCliCmd))
 
     function dropMainStatusIndicatorTool() {
         mainStatusIndicator.dropMainStatusIndicator();
     }
+    function _sanitizeCliCmd(rawCmd) {
+        let cmd = (rawCmd || "").trim()
+        if (cmd.length === 0) {
+            cmd = _defaultCliCmd
+        }
+        cmd = cmd.replace(/\\"/g, "\"")
+        const validFormat = /^python\s+"[^"]*pxlabs_cli\.py"$/.test(cmd)
+        if (!validFormat) {
+            cmd = _defaultCliCmd
+        }
+        QGroundControl.saveGlobalSetting("pxlabs_cli_cmd", cmd)
+        return cmd
+    }
+
+    function _pollWifiTemp() {
+        if (!_wifiTempEnabled || QGroundControl.pxlabsTempRunner.running) {
+            return
+        }
+        QGroundControl.pxlabsTempRunner.run(_cliCmd + " companion wifi-temp")
+    }
+
+    function _refreshTempConfig() {
+        _wifiTempEnabled = QGroundControl.loadBoolGlobalSetting("pxlabs_temp_poll_enabled", true)
+        _wifiTempIntervalMs = Math.max(1000, parseInt(QGroundControl.loadGlobalSetting("pxlabs_temp_poll_ms", "10000")))
+        wifiTempTimer.interval = _wifiTempIntervalMs
+        if (!_wifiTempEnabled) {
+            _wifiTempText = qsTr("Wi-Fi Temp: Off")
+        }
+    }
 
     QGCPalette { id: qgcPal }
+
+    Connections {
+        target: QGroundControl.pxlabsTempRunner
+        function onOutputChanged() {
+            const out = (QGroundControl.pxlabsTempRunner.lastOutput || "").trim()
+            const err = (QGroundControl.pxlabsTempRunner.lastError || "").trim()
+            if (out.length > 0 && out !== "N/A") {
+                _wifiTempText = qsTr("Wi-Fi Temp: %1 °C").arg(out)
+            } else if (err.length > 0) {
+                _wifiTempText = qsTr("Wi-Fi Temp: N/A")
+            } else {
+                _wifiTempText = qsTr("Wi-Fi Temp: N/A")
+            }
+        }
+    }
+
+    Timer {
+        id: wifiTempTimer
+        interval: _wifiTempIntervalMs
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            _refreshTempConfig()
+            _pollWifiTemp()
+        }
+    }
 
     /// Bottom single pixel divider
     Rectangle {
@@ -153,6 +215,29 @@ Rectangle {
         }
     }
 
+    QGCLabel {
+        id: pxlabsLabel
+        anchors.right: wifiTempLabel.left
+        anchors.rightMargin: ScreenTools.defaultFontPixelWidth * 3.5
+        anchors.verticalCenter: parent.verticalCenter
+        text: qsTr("PXLABS")
+        font.bold: true
+        font.pointSize: ScreenTools.defaultFontPointSize + 3
+        color: "#F2D24B"
+        z: 2
+    }
+
+    QGCLabel {
+        id: wifiTempLabel
+        anchors.right: parent.right
+        anchors.rightMargin: ScreenTools.defaultFontPixelWidth * 10
+        anchors.verticalCenter: parent.verticalCenter
+        text: _wifiTempText
+        visible: _activeVehicle || !_communicationLost
+        color: "white"
+        z: 2
+    }
+
     // Small parameter download progress bar
     Rectangle {
         anchors.bottom: parent.bottom
@@ -209,3 +294,6 @@ Rectangle {
         }
     }
 }
+
+
+

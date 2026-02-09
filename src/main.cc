@@ -97,6 +97,9 @@ int main(int argc, char *argv[])
     ParseCmdLineOptions(argc, argv, rgCmdLineOptions, std::size(rgCmdLineOptions), false);
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    if (qEnvironmentVariableIsSet("QGC_ALLOW_MULTIPLE")) {
+        bypassRunGuard = true;
+    }
     // We make the runguard key different for custom and non custom
     // builds, so they can be executed together in the same device.
     // Stable and Daily have same QGC_APP_NAME so they would

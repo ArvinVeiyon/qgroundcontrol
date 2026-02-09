@@ -14,9 +14,13 @@ qt_add_qml_module(AppSettingsModule
         LinkSettings.qml
         LogReplaySettings.qml
         MapSettings.qml
+        CompanionControl.qml
+        ConnectionControl.qml
         MockLink.qml
         MockLinkSettings.qml
         PlanViewSettings.qml
+        PXLABSSettings.qml
+        RelayControl.qml
         PX4LogTransferSettings.qml
         RemoteIDSettings.qml
         SerialSettings.qml

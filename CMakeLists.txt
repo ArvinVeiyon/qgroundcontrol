@@ -501,6 +501,21 @@ set_target_properties(${CMAKE_PROJECT_NAME}
         OUTPUT_NAME ${CMAKE_PROJECT_NAME}
 )
 
+if(WIN32)
+    add_custom_command(TARGET ${CMAKE_PROJECT_NAME}
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/tools/pxlabs_cli.py"
+            "$<TARGET_FILE_DIR:${CMAKE_PROJECT_NAME}>/pxlabs_cli.py"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:${CMAKE_PROJECT_NAME}>"
+            "$<TARGET_FILE_DIR:${CMAKE_PROJECT_NAME}>/PXLABS-GControl.exe"
+        COMMAND ${CMAKE_COMMAND} -E rm -f
+            "$<TARGET_FILE:${CMAKE_PROJECT_NAME}>"
+        COMMENT "Copying pxlabs_cli.py next to executable"
+    )
+endif()
+
 target_precompile_headers(${CMAKE_PROJECT_NAME}
     PRIVATE
         <QtCore/QLoggingCategory>
@@ -531,6 +546,7 @@ endif()
 file(GLOB TS_SOURCES ${CMAKE_SOURCE_DIR}/translations/qgc_*.ts)
 set_source_files_properties(${TS_SOURCES} PROPERTIES OUTPUT_LOCATION "${CMAKE_BINARY_DIR}/i18n")
 qt_add_translations(${CMAKE_PROJECT_NAME}
+    IMMEDIATE_CALL
     # TS_FILE_BASE ${CMAKE_PROJECT_NAME}
     # TS_FILE_DIR ${CMAKE_SOURCE_DIR}/translations/
     TS_FILES ${TS_SOURCES}

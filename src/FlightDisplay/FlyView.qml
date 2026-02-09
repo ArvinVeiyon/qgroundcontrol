@@ -28,7 +28,6 @@ import QGroundControl.ScreenTools
 import QGroundControl.Vehicle
 
 // 3D Viewer modules
-import Viewer3D
 
 Item {
     id: _root
@@ -60,6 +59,7 @@ Item {
     property rect   _centerViewport:        Qt.rect(0, 0, width, height)
     property real   _rightPanelWidth:       ScreenTools.defaultFontPixelWidth * 30
     property var    _mapControl:            mapControl
+    property bool   _viewer3DOpen:          viewer3DWindowLoader.item ? viewer3DWindowLoader.item.isOpen : false
 
     property real   _fullItemZorder:    0
     property real   _pipItemZorder:     QGroundControl.zOrderWidgets
@@ -99,7 +99,7 @@ Item {
             pipMode:                !_mainWindowIsMap
             toolInsets:             customOverlay.totalToolInsets
             mapName:                "FlightDisplayView"
-            enabled:                !viewer3DWindow.isOpen
+            enabled:                !_viewer3DOpen
         }
 
         FlyViewVideo {
@@ -134,7 +134,7 @@ Item {
             mapControl:             _mapControl
             visible:                !QGroundControl.videoManager.fullScreen
             utmspActTrigger:        utmspSendActTrigger
-            isViewer3DOpen:         viewer3DWindow.isOpen
+            isViewer3DOpen:         _viewer3DOpen
         }
 
         FlyViewCustomLayer {
@@ -174,9 +174,11 @@ Item {
             visible:            false
         }
 
-        Viewer3D{
-            id:                     viewer3DWindow
-            anchors.fill:           parent
+        Loader{
+            id:             viewer3DWindowLoader
+            anchors.fill:   parent
+            active:         QGroundControl.viewer3DAvailable
+            source:         "qrc:/qml/Viewer3D/Viewer3D.qml"
         }
     }
 }

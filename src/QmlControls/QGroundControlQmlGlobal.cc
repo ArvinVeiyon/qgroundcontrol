@@ -44,6 +44,9 @@
 #include "VideoManager.h"
 #include "MultiVehicleManager.h"
 #include "QGCLoggingCategory.h"
+#include "PXLABSCommandRunner.h"
+
+#include <QtCore/QCoreApplication>
 #ifndef QGC_NO_SERIAL_LINK
 #include "GPSManager.h"
 #include "GPSRtk.h"
@@ -60,6 +63,7 @@
 
 #include <QtCore/QSettings>
 #include <QtCore/QLineF>
+#include <QtCore/QProcess>
 
 QGC_LOGGING_CATEGORY(GuidedActionsControllerLog, "GuidedActionsControllerLog")
 
@@ -119,6 +123,8 @@ QGroundControlQmlGlobal::QGroundControlQmlGlobal(QObject *parent)
     , _settingsManager(SettingsManager::instance())
     , _corePlugin(QGCCorePlugin::instance())
     , _globalPalette(new QGCPalette(this))
+    , _pxlabsRunner(new PXLABSCommandRunner(this))
+    , _pxlabsTempRunner(new PXLABSCommandRunner(this))
 #ifndef QGC_NO_SERIAL_LINK
     , _gpsRtkFactGroup(GPSManager::instance()->gpsRtk()->gpsRtkFactGroup())
 #endif
@@ -178,6 +184,11 @@ QString QGroundControlQmlGlobal::loadGlobalSetting (const QString& key, const QS
     return settings.value(key, defaultValue).toString();
 }
 
+QString QGroundControlQmlGlobal::appDirPath()
+{
+    return QCoreApplication::applicationDirPath();
+}
+
 void QGroundControlQmlGlobal::saveBoolGlobalSetting (const QString& key, bool value)
 {
     QSettings settings;
@@ -190,6 +201,19 @@ bool QGroundControlQmlGlobal::loadBoolGlobalSetting (const QString& key, bool de
     QSettings settings;
     settings.beginGroup(kQmlGlobalKeyName);
     return settings.value(key, defaultValue).toBool();
+}
+
+bool QGroundControlQmlGlobal::launchExternalCommand(const QString& commandLine)
+{
+    const QString trimmed = commandLine.trimmed();
+    if (trimmed.isEmpty()) {
+        return false;
+    }
+#if defined(Q_OS_WIN)
+    return QProcess::startDetached("cmd.exe", QStringList() << "/c" << trimmed);
+#else
+    return QProcess::startDetached("/bin/sh", QStringList() << "-lc" << trimmed);
+#endif
 }
 
 void QGroundControlQmlGlobal::startPX4MockLink(bool sendStatusText)

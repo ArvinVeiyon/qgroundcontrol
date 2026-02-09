@@ -31,6 +31,7 @@ class SettingsManager;
 class VideoManager;
 class UTMSPManager;
 class AirLinkManager;
+class PXLABSCommandRunner;
 
 Q_MOC_INCLUDE("ADSBVehicleManager.h")
 Q_MOC_INCLUDE("FactGroup.h")
@@ -49,6 +50,7 @@ Q_MOC_INCLUDE("UTMSPManager.h")
 #ifndef QGC_AIRLINK_DISABLED
 Q_MOC_INCLUDE("AirLinkManager.h")
 #endif
+Q_MOC_INCLUDE("PXLABSCommandRunner.h")
 
 class QGroundControlQmlGlobal : public QObject
 {
@@ -93,6 +95,8 @@ public:
     Q_PROPERTY(bool                 singleVehicleSupport    READ    singleVehicleSupport    CONSTANT)
     Q_PROPERTY(bool                 px4ProFirmwareSupported READ    px4ProFirmwareSupported CONSTANT)
     Q_PROPERTY(int                  apmFirmwareSupported    READ    apmFirmwareSupported    CONSTANT)
+    Q_PROPERTY(bool                 viewer3DAvailable       READ    viewer3DAvailable       CONSTANT)
+    Q_PROPERTY(QString              appDirPath              READ    appDirPath              CONSTANT)
     Q_PROPERTY(QGeoCoordinate       flightMapPosition       READ    flightMapPosition       WRITE setFlightMapPosition  NOTIFY flightMapPositionChanged)
     Q_PROPERTY(double               flightMapZoom           READ    flightMapZoom           WRITE setFlightMapZoom      NOTIFY flightMapZoomChanged)
     Q_PROPERTY(double               flightMapInitialZoom    MEMBER  _flightMapInitialZoom   CONSTANT)   ///< Zoom level to use when either gcs or vehicle shows up for first time
@@ -120,6 +124,8 @@ public:
     Q_PROPERTY(QString  elevationProviderNotice         READ elevationProviderNotice            CONSTANT)
 
     Q_PROPERTY(bool              utmspSupported           READ    utmspSupported              CONSTANT)
+    Q_PROPERTY(PXLABSCommandRunner* pxlabsRunner          READ    pxlabsRunner                CONSTANT)
+    Q_PROPERTY(PXLABSCommandRunner* pxlabsTempRunner      READ    pxlabsTempRunner            CONSTANT)
 
 #ifdef QGC_UTM_ADAPTER
     Q_PROPERTY(UTMSPManager*     utmspManager             READ    utmspManager                CONSTANT)
@@ -140,6 +146,7 @@ public:
     Q_INVOKABLE void    startAPMArduSubMockLink     (bool sendStatusText);
     Q_INVOKABLE void    startAPMArduRoverMockLink   (bool sendStatusText);
     Q_INVOKABLE void    stopOneMockLink             (void);
+    Q_INVOKABLE bool    launchExternalCommand       (const QString& commandLine);
 
     /// Returns the list of available logging category names.
     Q_INVOKABLE static QStringList loggingCategories();
@@ -161,6 +168,7 @@ public:
     // Property accessors
 
     static QString appName();
+    static QString appDirPath();
     LinkManager*            linkManager         ()  { return _linkManager; }
     MultiVehicleManager*    multiVehicleManager ()  { return _multiVehicleManager; }
     QGCMapEngineManager*    mapEngineManager    ()  { return _mapEngineManager; }
@@ -204,6 +212,12 @@ public:
     bool    hasMAVLinkInspector     () { return true; }
 #endif
 
+#ifdef QGC_VIEWER3D
+    bool    viewer3DAvailable       () { return true; }
+#else
+    bool    viewer3DAvailable       () { return false; }
+#endif
+
     QString elevationProviderName   ();
     QString elevationProviderNotice ();
 
@@ -228,6 +242,9 @@ public:
     bool utmspSupported() { return false; }
 #endif
 
+    PXLABSCommandRunner* pxlabsRunner() { return _pxlabsRunner; }
+    PXLABSCommandRunner* pxlabsTempRunner() { return _pxlabsTempRunner; }
+
 signals:
     void isMultiplexingEnabledChanged   (bool enabled);
     void mavlinkSystemIDChanged         (int id);
@@ -245,6 +262,8 @@ private:
     SettingsManager*        _settingsManager        = nullptr;
     QGCCorePlugin*          _corePlugin             = nullptr;
     QGCPalette*             _globalPalette          = nullptr;
+    PXLABSCommandRunner*    _pxlabsRunner           = nullptr;
+    PXLABSCommandRunner*    _pxlabsTempRunner       = nullptr;
 #ifndef QGC_NO_SERIAL_LINK
     FactGroup*              _gpsRtkFactGroup        = nullptr;
 #endif

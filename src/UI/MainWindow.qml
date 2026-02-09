@@ -161,6 +161,10 @@ ApplicationWindow {
         }
     }
 
+    function showSystemSettingsTool() {
+        showTool(qsTr("System Settings"), "qrc:/qml/QGroundControl/Controls/SystemSettings.qml", "/qmlimages/Gears.svg")
+    }
+
     //-------------------------------------------------------------------------
     //-- Global simple message dialog
 
@@ -390,6 +394,20 @@ ApplicationWindow {
                                 if (mainWindow.allowViewSwitch()) {
                                     drawer.close()
                                     mainWindow.showSettingsTool()
+                                }
+                            }
+                        }
+
+                        SubMenuButton {
+                            id:                 systemSettingsButton
+                            height:             toolSelectDialog._toolButtonHeight
+                            Layout.fillWidth:   true
+                            text:               qsTr("System Settings")
+                            imageResource:      "/qmlimages/Gears.svg"
+                            onClicked: {
+                                if (mainWindow.allowViewSwitch()) {
+                                    drawer.close()
+                                    mainWindow.showSystemSettingsTool()
                                 }
                             }
                         }

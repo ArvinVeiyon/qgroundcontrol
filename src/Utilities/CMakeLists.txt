@@ -8,6 +8,8 @@ target_sources(${CMAKE_PROJECT_NAME}
         FileSystem/QGCCachedFileDownload.h
         FileSystem/QGCFileDownload.cc
         FileSystem/QGCFileDownload.h
+        PXLABSCommandRunner.cc
+        PXLABSCommandRunner.h
         QGC.cc
         QGC.h
         QGCLogging.cc

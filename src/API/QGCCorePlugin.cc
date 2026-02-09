@@ -38,6 +38,7 @@
 #include <QtCore/QFile>
 #include <QtQml/qqml.h>
 #include <QtQml/QQmlApplicationEngine>
+#include <QtQml/QQmlError>
 #include <QtQml/QQmlContext>
 #include <QtQuick/QQuickItem>
 
@@ -266,6 +267,11 @@ void QGCCorePlugin::factValueGridCreateDefaultSettings(FactValueGrid* factValueG
 QQmlApplicationEngine *QGCCorePlugin::createQmlApplicationEngine(QObject *parent)
 {
     QQmlApplicationEngine *const qmlEngine = new QQmlApplicationEngine(parent);
+    QObject::connect(qmlEngine, &QQmlApplicationEngine::warnings, qmlEngine, [](const QList<QQmlError>& warnings) {
+        for (const QQmlError& warning : warnings) {
+            qWarning() << warning;
+        }
+    });
     qmlEngine->addImportPath(QStringLiteral("qrc:/qml"));
     qmlEngine->rootContext()->setContextProperty(QStringLiteral("joystickManager"), JoystickManager::instance());
     qmlEngine->rootContext()->setContextProperty(QStringLiteral("debugMessageModel"), QGCLogging::instance());
