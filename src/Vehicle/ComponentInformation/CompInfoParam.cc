@@ -160,7 +160,8 @@ QString CompInfoParam::_parameterMetaDataFile(Vehicle* vehicle, MAV_AUTOPILOT fi
         QDir        cacheDir = QFileInfo(settings.fileName()).dir();
 
         // First look for a direct cache hit
-        int cacheMinorVersion, cacheMajorVersion;
+        int cacheMinorVersion = 0;
+        int cacheMajorVersion = 0;
         QFile cacheFile(cacheDir.filePath(QString("%1.%2.%3.xml").arg(_cachedMetaDataFilePrefix).arg(firmwareType).arg(wantedMajorVersion)));
         if (cacheFile.exists()) {
             fwPlugin->_getParameterMetaDataVersionInfo(cacheFile.fileName(), cacheMajorVersion, cacheMinorVersion);

@@ -10,7 +10,7 @@ EscStatusFactGroupListModel::EscStatusFactGroupListModel(QObject* parent)
 bool EscStatusFactGroupListModel::_shouldHandleMessage(const mavlink_message_t &message, QList<uint32_t> &ids) const
 {
     bool shouldHandle = false;
-    uint32_t firstIndex;
+    uint32_t firstIndex = 0;
 
     ids.clear();
 

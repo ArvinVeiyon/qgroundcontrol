@@ -19,7 +19,7 @@ class CompInfoGeneral : public CompInfo
 public:
     CompInfoGeneral(uint8_t compId, Vehicle* vehicle, QObject* parent = nullptr);
 
-    bool isMetaDataTypeSupported(COMP_METADATA_TYPE type) { return _supportedTypes.contains(type); }
+    bool isMetaDataTypeSupported(COMP_METADATA_TYPE metadataType) { return _supportedTypes.contains(metadataType); }
 
     void setUris(CompInfo& compInfo) const;
 
